@@ -1,0 +1,11 @@
+{
+  "name": "web-cam",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-node.js",
+    "serve": "python3 serve.py 8000",
+    "e2e": "node tests/e2e.mjs && node tests/e2e-editor.mjs && node tests/e2e-io.mjs && node tests/e2e-stl.mjs && node tests/e2e-view3d.mjs && node tests/e2e-toolpaths.mjs && node tests/e2e-post.mjs && node tests/e2e-pdf.mjs && node tests/e2e-draw.mjs && node tests/e2e-travel.mjs && node tests/e2e-audit.mjs"
+  }
+}

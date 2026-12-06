@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web CAM</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231b6ef3'/%3E%3Cpath d='M3 8h10M8 3v10' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="ui/styles.css">
+</head>
+<body data-ws="design">
+  <!-- title bar: app, quick access toolbar, project name -->
+  <header class="titlebar">
+    <span class="app-mark" aria-hidden="true"></span>
+    <h1>Web CAM</h1>
+    <div class="qat" role="toolbar" aria-label="Quick access">
+      <button type="button" class="qat-btn" data-proxy="#save" data-icon="save" title="Save (download the project file)" aria-label="Save"></button>
+      <button id="undo" type="button" class="qat-btn" data-icon="undo" aria-label="Undo" disabled></button>
+      <button id="redo" type="button" class="qat-btn" data-icon="redo" aria-label="Redo" disabled></button>
+    </div>
+    <span class="spacer"></span>
+    <label for="project-name" class="title-label">Project</label>
+    <input id="project-name" type="text" maxlength="200" autocomplete="off">
+    <span class="spacer"></span>
+  </header>
+
+  <!-- ribbon -->
+  <nav class="ribbon" id="ribbon" aria-label="Commands">
+    <div class="ribbon-tabs" role="tablist" aria-label="Ribbon">
+      <button type="button" class="rb-file" id="file-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu">File</button>
+      <button type="button" role="tab" id="tab-home" data-tab="home" aria-controls="rp-home">Home</button>
+      <button type="button" role="tab" id="tab-draw" data-tab="draw" aria-controls="rp-draw">Draw</button>
+      <button type="button" role="tab" id="tab-modify" data-tab="modify" aria-controls="rp-modify">Modify</button>
+      <button type="button" role="tab" id="tab-toolpaths" data-tab="toolpaths" aria-controls="rp-toolpaths">Toolpaths</button>
+      <button type="button" role="tab" id="tab-view" data-tab="view" aria-controls="rp-view">View</button>
+      <span class="spacer"></span>
+      <button type="button" id="ribbon-collapse" class="rb-collapse" data-icon="collapse" aria-expanded="true" title="Collapse the ribbon (double-click a tab also toggles it)" aria-label="Collapse the ribbon"></button>
+    </div>
+
+    <div class="ribbon-body">
+      <!-- HOME -->
+      <div class="rb-panel" role="tabpanel" id="rp-home" aria-labelledby="tab-home" data-tab="home">
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-proxy="#import" data-icon="import" title="Import an SVG, DXF or PDF (or drop a file on the page)">Import</button>
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-proxy="#model" data-icon="model" title="Import a 3D model (STL) as a height map or outlines">3D model</button>
+            <button type="button" class="rb-btn rb-small" data-proxy="#trace" data-icon="trace" title="Trace a bitmap image into vectors">Trace image</button>
+            <button type="button" class="rb-btn rb-small" data-proxy="#export" data-icon="export" title="Export SVG, DXF or project JSON">Export</button>
+          </div>
+        </div><div class="rb-label">Insert</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-tool=select]|[data-tool=hand]" data-size="big"></span>
+          <div class="rb-stack"><button type="button" class="rb-btn rb-small" data-cmd="select-all" data-icon="selectall" title="Select every shape (Ctrl+A)">Select all</button></div>
+        </div><div class="rb-label">Select</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-act=duplicate]|[data-act=delete]" data-size="big" data-needs-sel></span>
+        </div><div class="rb-label">Edit</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack"><span class="rb-slot" data-take="[data-act=group]|[data-act=ungroup]|[data-act=break-apart]" data-size="small" data-needs-sel></span></div>
+        </div><div class="rb-label">Group</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-open="job" data-icon="job" title="Material size, units and zero position">Job setup</button>
+          <button type="button" class="rb-btn rb-big" data-cmd="toolpaths" data-icon="ops" title="Tools, operations and G-code">Toolpaths</button>
+        </div><div class="rb-label">Job</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-open="shapes" data-icon="shapes" title="List of shapes, quick rectangle / circle / star">Shapes</button>
+          <button type="button" class="rb-btn rb-big" id="rb-projects" data-icon="sample" title="Ready-made projects: a finger-jointed box, toys, a tray, coasters, a puzzle … with their toolpaths">Ready-made</button>
+          <button type="button" class="rb-btn rb-big" data-open="models" data-icon="model" title="Imported 3D models (STL height maps)">3D models</button>
+        </div><div class="rb-label">Windows</div></div>
+      </div>
+
+      <!-- DRAW -->
+      <div class="rb-panel" role="tabpanel" id="rp-draw" aria-labelledby="tab-draw" data-tab="draw" hidden>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-tool=line]|[data-tool=polyline]|[data-tool=arc]|[data-tool=bezier]" data-size="big"></span>
+        </div><div class="rb-label">Lines and curves</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-tool=rect]|[data-tool=circle]|[data-tool=ellipse]|[data-tool=polygon]" data-size="big"></span>
+        </div><div class="rb-label">Shapes</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-tool=text]" data-size="big"></span>
+        </div><div class="rb-label">Text</div></div>
+      </div>
+
+      <!-- MODIFY -->
+      <div class="rb-panel" role="tabpanel" id="rp-modify" aria-labelledby="tab-modify" data-tab="modify" hidden>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-tool=move]|[data-tool=rotate]|[data-tool=scale]|[data-tool=mirror]|[data-tool=node]" data-size="big"></span>
+          <button type="button" class="rb-btn rb-big" data-open="transform" data-icon="fit" title="Exact position and size of the selection">Position &amp; size</button>
+        </div><div class="rb-label">Transform</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <span class="rb-slot" data-take="[data-act=shapes-union]|[data-act=shapes-subtract]|[data-act=shapes-intersect]" data-size="big" data-needs-sel></span>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-act=break-apart]" data-icon="breakapart" data-needs-sel title="Split into one object per outline, e.g. separate letters">Break apart</button>
+        </div><div class="rb-label">Combine</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack rb-fields">
+            <label class="rb-field">Distance <span class="rb-slot" data-take="#offset-dist"></span></label>
+            <label class="rb-field">Corners <span class="rb-slot" data-take="#offset-join"></span></label>
+          </div>
+          <span class="rb-slot" data-take="[data-act=offset-out]|[data-act=offset-in]" data-size="big" data-needs-sel></span>
+        </div><div class="rb-label">Offset</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack"><span class="rb-slot" data-take="[data-act=align-left]|[data-act=align-hcenter]|[data-act=align-right]" data-size="small" data-needs-sel></span></div>
+          <div class="rb-stack"><span class="rb-slot" data-take="[data-act=align-top]|[data-act=align-vcenter]|[data-act=align-bottom]" data-size="small" data-needs-sel></span></div>
+          <div class="rb-stack rb-fields"><label class="rb-field">Relative to <span class="rb-slot" data-take="select[aria-label='Align relative to']"></span></label></div>
+        </div><div class="rb-label">Align</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack">
+            <span class="rb-slot" data-take="[data-act=dist-x]|[data-act=dist-y]" data-size="small" data-needs-sel></span>
+            <label class="rb-field">By <span class="rb-slot" data-take="select[aria-label='Distribute by']"></span></label>
+          </div>
+        </div><div class="rb-label">Distribute</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-cmd="order-front" data-icon="front" data-needs-sel title="Bring the selection to the front (on top of the others)">To front</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="order-forward" data-icon="forward" data-needs-sel title="Bring the selection one step forward">Forward</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="order-backward" data-icon="backward" data-needs-sel title="Send the selection one step backward">Backward</button>
+          </div>
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-cmd="order-back" data-icon="back" data-needs-sel title="Send the selection to the back (under the others)">To back</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="hide-sel" data-icon="hide" data-needs-sel title="Hide the selection (it is still cut). Show it again from the right-click menu or the Shapes window">Hide</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="lock-sel" data-icon="lock" data-needs-sel title="Lock the selection so it cannot be picked on the drawing">Lock</button>
+          </div>
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-cmd="show-all" data-icon="show" title="Show every hidden shape">Show all</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="unlock-all" data-icon="unlock" title="Unlock every locked shape">Unlock all</button>
+            <button type="button" class="rb-btn rb-small" data-open="shapes" data-icon="shapes" title="The layer list: order, hide and lock each shape">Layers</button>
+          </div>
+        </div><div class="rb-label">Order and layers</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-open="array" data-icon="array" title="Grid or circular copies of the selection">Array</button>
+          <button type="button" class="rb-btn rb-big" data-cmd="nest" data-act="nest" data-icon="nest" title="Nest: pack the selected parts (or all) onto the material to save stock, with copies if you like">Nest</button>
+        </div><div class="rb-label">Pattern</div></div>
+      </div>
+
+      <!-- TOOLPATHS -->
+      <div class="rb-panel" role="tabpanel" id="rp-toolpaths" aria-labelledby="tab-toolpaths" data-tab="toolpaths" hidden>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-open="job" data-icon="job" title="Material size, units and zero position">Job setup</button>
+          <button type="button" class="rb-btn rb-big" data-open="tools" data-icon="bit" title="End mills, ball noses, V-bits and drills">Tool library</button>
+        </div><div class="rb-label">Setup</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-profile]" data-open="ops" data-icon="profile" data-needs-sel title="Cut along the outline (inside, outside or on the line)">Profile</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-pocket]" data-open="ops" data-icon="pocket" data-needs-sel title="Clear the area inside the outline">Pocket</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-drill]" data-open="ops" data-icon="drill" data-needs-sel title="Drill at the centre of each shape">Drill</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-engrave]" data-open="ops" data-icon="engrave" data-needs-sel title="Follow the line at a fixed depth">Engrave</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-vcarve]" data-open="ops" data-icon="vcarve" data-needs-sel title="Carve with a V-bit, depth from the width">V-carve</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-inlay]" data-open="ops" data-icon="inlay" data-needs-sel title="V-carve inlay: a pocket and a mirrored plug that fits it, from the selection">Inlay</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-rest]" data-open="ops" data-icon="rest" title="Rest machining: after the selected pocket (in Operations), a smaller end mill cuts only the corners the big one could not reach">Rest</button>
+        </div><div class="rb-label">Create from selection</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-carve3d-rough]" data-open="ops" data-icon="pocket" title="Rough the 3D model with the biggest end mill, leaving stock for finishing">3D roughing</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=add-carve3d-finish]" data-open="ops" data-icon="carve3d" title="Finish the 3D model with a V-bit or ball nose, after its roughing">3D finishing</button>
+          <button type="button" class="rb-btn" data-proxy="[data-action=add-carve3d]" data-open="ops" data-icon="vcarve" title="Carve the 3D model with one tool (rough and finish)">3D carve</button>
+        </div><div class="rb-label">3D model</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-open="ops" data-icon="ops" title="Edit depths, passes, tabs and order">Operations</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=calculate-all]" data-open="ops" data-icon="calc" title="Calculate every toolpath that is not calculated yet (nothing is calculated until you ask)">Calculate all</button>
+        </div><div class="rb-label">Edit</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=gcode-preview]" data-icon="preview" title="Generate the G-code and open the 2D / 3D preview">Preview</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=stock-check]" data-icon="stock" title="Stock check: simulate the cut and show material left over (red) and cuts deeper than the design allows (violet)">Check stock</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=gcode-download]" data-icon="download" title="Generate and save the .nc file">Download .nc</button>
+          <button type="button" class="rb-btn rb-big" data-open="post" data-icon="gcode" title="Machine (post), units and output templates">G-code settings</button>
+          <button type="button" class="rb-btn rb-big" data-proxy="[data-action=gcode-show]" data-open="post" data-icon="code" title="Generate the G-code of the ticked operations and show the text">Show G-code</button>
+        </div><div class="rb-label">Output</div></div>
+      </div>
+
+      <!-- VIEW -->
+      <div class="rb-panel" role="tabpanel" id="rp-view" aria-labelledby="tab-view" data-tab="view" hidden>
+        <div class="rb-group"><div class="rb-items">
+          <button id="fit" type="button" class="rb-btn rb-big" data-icon="fit" title="Fit everything (F)">Fit all</button>
+          <span class="rb-slot" data-take="[data-act=fit-selection]" data-size="big"></span>
+          <div class="rb-stack"><span class="rb-slot" data-take="[data-act=zoom-in]|[data-act=zoom-out]" data-size="small"></span></div>
+        </div><div class="rb-label">Zoom</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack"><span class="rb-slot" data-take="[data-act=rot-view-ccw]|[data-act=rot-view-cw]|[data-act=rot-view-reset]" data-size="small"></span></div>
+        </div><div class="rb-label">Rotate view</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button id="view3d-toggle" type="button" class="rb-btn rb-big" data-icon="view3d" aria-pressed="false" title="3D view: orbit around the material, models and toolpaths">3D view</button>
+          <button id="panels-toggle" type="button" class="rb-btn rb-big" data-icon="palette" aria-expanded="true" aria-controls="sidebar" title="Show or hide the Job setup side bar">Job bar</button>
+        </div><div class="rb-label">Show</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-open="shapes" data-icon="shapes">Shapes</button>
+            <button type="button" class="rb-btn rb-small" data-open="transform" data-icon="fit">Position &amp; size</button>
+            <button type="button" class="rb-btn rb-small" data-open="array" data-icon="array">Array</button>
+          </div>
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-open="models" data-icon="model">3D models</button>
+            <button type="button" class="rb-btn rb-small" data-open="tools" data-icon="bit">Tool library</button>
+            <button type="button" class="rb-btn rb-small" data-open="ops" data-icon="ops">Operations</button>
+          </div>
+          <div class="rb-stack">
+            <button type="button" class="rb-btn rb-small" data-open="post" data-icon="gcode">G-code</button>
+            <button type="button" class="rb-btn rb-small" data-cmd="close-windows" data-icon="closeall">Close all</button>
+          </div>
+        </div><div class="rb-label">Windows</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <div class="rb-stack"><button id="theme" type="button" class="rb-btn rb-small">Theme: auto</button></div>
+        </div><div class="rb-label">Appearance</div></div>
+        <div class="rb-group"><div class="rb-items">
+          <button id="help" type="button" class="rb-btn rb-big" data-icon="keyboard" title="Keyboard shortcuts (?)">Shortcuts</button>
+        </div><div class="rb-label">Help</div></div>
+      </div>
+    </div>
+
+    <!-- File menu (like Word's File / AutoCAD's application menu) -->
+    <div class="file-menu" id="file-menu" role="menu" aria-label="File" hidden>
+      <button id="new" type="button" role="menuitem" data-icon="new">New</button>
+      <button id="open" type="button" role="menuitem" data-icon="open">Open…</button>
+      <button id="save" type="button" role="menuitem" data-icon="save">Save</button>
+      <hr>
+      <button id="import" type="button" role="menuitem" data-icon="import" title="Import an SVG, DXF or PDF file (or drop one on the page)">Import…</button>
+      <button id="model" type="button" role="menuitem" data-icon="model" title="Import a 3D model (STL) as a height map or outlines">3D model…</button>
+      <button id="trace" type="button" role="menuitem" data-icon="trace" title="Trace a bitmap image into vectors">Trace…</button>
+      <button id="export" type="button" role="menuitem" data-icon="export" title="Export SVG, DXF or project JSON">Export…</button>
+      <hr>
+      <button type="button" role="menuitem" data-proxy="[data-action=load-sample]" data-icon="sample">Open sample project</button>
+    </div>
+  </nav>
+
+  <main>
+    <aside id="sidebar" aria-label="Job setup">
+      <div id="side-top"></div>
+      <div id="side-editor"></div>
+      <div id="side-bottom"></div>
+      <div id="side-tools"></div>
+      <div id="side-models"></div>
+      <div id="side-ops"></div>
+      <div id="side-post"></div>
+    </aside>
+    <div class="workspace">
+      <div id="optbar" class="optbar" role="toolbar" aria-label="Tool options"></div>
+      <div class="stage">
+        <div id="toolbar" class="toolbar" role="toolbar" aria-label="Tools" aria-orientation="vertical"></div>
+        <div class="viewport"><canvas id="canvas" tabindex="0" aria-label="Design canvas"></canvas><div id="view3d" class="view3d" hidden></div></div>
+      </div>
+    </div>
+    <aside id="windows" class="win-dock" aria-label="Windows"></aside>
+  </main>
+
+  <!-- status bar (AutoCAD style: messages on the left, drafting toggles and coordinates on the right) -->
+  <footer>
+    <span id="status" role="status" aria-live="polite"></span>
+    <span id="hint"></span>
+    <span class="sb-toggles rb-slot" data-take="^[data-setting=snapGrid]|^[data-setting=snapObjects]|^[data-setting=snapCenters]|^[data-setting=showGrid]|^[data-setting=showDims]|^[data-setting=gridSize]" data-keep></span>
+    <span class="rb-slot" data-take=".zoom-label" data-keep></span>
+    <span id="coords"></span>
+    <span id="autosave"></span>
+    <span id="dirty"></span>
+    <a href="tests/index.html">Tests</a>
+  </footer>
+  <div id="startup-error" class="startup-error" role="alert" hidden>
+    <h2>Web CAM could not start</h2>
+    <p id="startup-why"></p>
+    <p>Start the local server in the project folder, then open the address it prints:</p>
+    <pre>python3 serve.py 8765</pre>
+    <p>and open <a href="http://localhost:8765/">http://localhost:8765/</a></p>
+  </div>
+  <script>
+    // Opened straight from disk, browsers block the app's JavaScript modules and the page would look half-built: say so instead.
+    (function () {
+      var show = function (why) { var b = document.getElementById('startup-error'); if (!b || window.camApp) return; document.getElementById('startup-why').textContent = why; b.hidden = false; document.body.classList.add('not-started'); };
+      if (location.protocol === 'file:') show('The page was opened as a file (' + location.pathname.split('/').slice(-2).join('/') + '). Browsers do not run this app\'s scripts from file:// addresses.');
+      else window.addEventListener('load', function () { setTimeout(function () { show('The app\'s scripts did not load. Reload the page; if this stays, check the browser console for the error.'); }, 4000); });
+    })();
+  </script>
+  <script type="module" src="ui/app.js"></script>
+</body>
+</html>

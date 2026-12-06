@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CAM tests</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; margin: 1.5rem; }
+    #summary { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li.pass { color: #1a7f37; }
+    li.fail, #summary.fail { color: #b3261e; }
+    #summary.pass { color: #1a7f37; }
+    pre { margin: .25rem 0 .75rem 1.5rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>CAM test suite</h1>
+  <div id="summary">Running…</div>
+  <ul id="results"></ul>
+  <script type="module" src="./run-browser.js"></script>
+</body>
+</html>
